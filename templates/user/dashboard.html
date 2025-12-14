@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Staff Dashboard</h2>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <h6 class="text-muted">Total Products</h6>
+                <h2 class="mb-0">{{ total_products }}</h2>
+                <small><i class="fas fa-box"></i> Available products</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <h6 class="text-muted">Low Stock Alerts</h6>
+                <h2 class="mb-0 text-warning">{{ low_stock_count }}</h2>
+                <small><i class="fas fa-exclamation-triangle"></i> Items need attention</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <a href="{{ url_for('add_sale') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus-circle"></i> Add Sale
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-line"></i> Recent Sales</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_sales %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Product</th>
+                                <th>Brand</th>
+                                <th>Quantity Sold</th>
+                                <th>Sale Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sale in recent_sales %}
+                            <tr>
+                                <td>{{ sale.id }}</td>
+                                <td>{{ sale.product.name }}</td>
+                                <td>{{ sale.product.brand }}</td>
+                                <td><span class="badge bg-primary">{{ sale.quantity_sold }}</span></td>
+                                <td>{{ sale.sale_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('sales') }}" class="btn btn-outline-primary">View All Sales</a>
+                </div>
+                {% else %}
+                <p class="text-muted text-center">No sales recorded yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <a href="{{ url_for('user_products') }}" class="btn btn-outline-primary w-100 mb-2">
+                            <i class="fas fa-box"></i><br>View Products
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('add_sale') }}" class="btn btn-outline-success w-100 mb-2">
+                            <i class="fas fa-cash-register"></i><br>Record Sale
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('sales') }}" class="btn btn-outline-info w-100 mb-2">
+                            <i class="fas fa-history"></i><br>Sales History
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('user_forecast') }}" class="btn btn-outline-warning w-100 mb-2">
+                            <i class="fas fa-brain"></i><br>View Forecasts
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

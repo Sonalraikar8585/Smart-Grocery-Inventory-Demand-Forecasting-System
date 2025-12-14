@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Demand Forecasts{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2><i class="fas fa-brain"></i> Demand Forecasts</h2>
+    <p class="text-muted">View AI-generated demand predictions (Read-Only)</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Forecast Results</h5>
+    </div>
+    <div class="card-body">
+        {% if forecasts %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Brand</th>
+                        <th>Category</th>
+                        <th>Forecast Date</th>
+                        <th>Predicted Demand</th>
+                        <th>Model Used</th>
+                        <th>Current Stock</th>
+                        <th>Recommendation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for forecast in forecasts %}
+                    <tr>
+                        <td><strong>{{ forecast.product.name }}</strong></td>
+                        <td>{{ forecast.product.brand }}</td>
+                        <td><span class="badge bg-info">{{ forecast.product.category.name }}</span></td>
+                        <td>{{ forecast.forecast_date.strftime('%Y-%m-%d') }}</td>
+                        <td><span class="badge bg-success">{{ "%.2f"|format(forecast.predicted_quantity) }} units</span></td>
+                        <td><span class="badge bg-info">{{ forecast.model_used }}</span></td>
+                        <td>
+                            {% if forecast.product.inventory %}
+                                <span class="badge bg-primary">{{ forecast.product.inventory.quantity_available }}</span>
+                            {% else %}
+                                <span class="badge bg-secondary">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if forecast.product.inventory %}
+                                {% if forecast.product.inventory.quantity_available < forecast.predicted_quantity %}
+                                    <span class="badge bg-danger">Stock Insufficient</span>
+                                {% else %}
+                                    <span class="badge bg-success">Stock Adequate</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-secondary">N/A</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-brain fa-3x text-muted mb-3"></i>
+            <p class="text-muted">No forecasts available yet.</p>
+            <p class="text-muted">Contact your administrator to generate forecasts.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Understanding Forecasts</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-chart-line text-primary"></i> What are Demand Forecasts?</h6>
+                        <p>Demand forecasts use historical sales data and AI algorithms to predict future product demand. This helps in:</p>
+                        <ul>
+                            <li>Planning inventory levels</li>
+                            <li>Avoiding stockouts</li>
+                            <li>Reducing excess inventory</li>
+                            <li>Improving customer satisfaction</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-lightbulb text-warning"></i> How to Use This Information</h6>
+                        <p>Use forecasts to:</p>
+                        <ul>
+                            <li>Prioritize sales of products with high predicted demand</li>
+                            <li>Alert management about potential stockouts</li>
+                            <li>Plan promotions for slow-moving items</li>
+                            <li>Inform customers about product availability</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-exclamation-circle"></i> <strong>Note:</strong> Staff members can view forecasts but cannot generate them. Contact your administrator for new forecast generation.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Products{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2><i class="fas fa-box"></i> Product Catalog</h2>
+    <p class="text-muted">View available products and stock levels</p>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if products %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Product Name</th>
+                        <th>Brand</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock Status</th>
+                        <th>Available Quantity</th>
+                        <th>Expiry Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>{{ product.id }}</td>
+                        <td><strong>{{ product.name }}</strong></td>
+                        <td>{{ product.brand }}</td>
+                        <td><span class="badge bg-info">{{ product.category.name }}</span></td>
+                        <td><strong>₹{{ "%.2f"|format(product.price) }}</strong></td>
+                        <td>
+                            {% if product.inventory %}
+                                {% if product.inventory.quantity_available <= 0 %}
+                                    <span class="badge bg-danger">Out of Stock</span>
+                                {% elif product.inventory.quantity_available <= product.reorder_level %}
+                                    <span class="badge bg-warning">Low Stock</span>
+                                {% else %}
+                                    <span class="badge bg-success">Available</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-secondary">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if product.inventory %}
+                                <h5><span class="badge bg-primary">{{ product.inventory.quantity_available }}</span></h5>
+                            {% else %}
+                                <span class="text-muted">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if product.expiry_date %}
+                                {{ product.expiry_date.strftime('%Y-%m-%d') }}
+                            {% else %}
+                                <span class="text-muted">N/A</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-box fa-3x text-muted mb-3"></i>
+            <p class="text-muted">No products available.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Product Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="text-center p-3 border rounded">
+                            <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                            <h6>Available</h6>
+                            <p class="text-muted mb-0">Products with sufficient stock</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center p-3 border rounded">
+                            <i class="fas fa-exclamation-triangle fa-2x text-warning mb-2"></i>
+                            <h6>Low Stock</h6>
+                            <p class="text-muted mb-0">Stock below reorder level</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center p-3 border rounded">
+                            <i class="fas fa-times-circle fa-2x text-danger mb-2"></i>
+                            <h6>Out of Stock</h6>
+                            <p class="text-muted mb-0">No units available</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

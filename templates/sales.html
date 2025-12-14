@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Sales Records{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-chart-line"></i> Sales Records</h2>
+    <a href="{{ url_for('add_sale') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add Sale
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if sales %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Sale ID</th>
+                        <th>Product</th>
+                        <th>Brand</th>
+                        <th>Category</th>
+                        <th>Quantity Sold</th>
+                        <th>Unit Price</th>
+                        <th>Total Amount</th>
+                        <th>Sale Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales %}
+                    <tr>
+                        <td>{{ sale.id }}</td>
+                        <td><strong>{{ sale.product.name }}</strong></td>
+                        <td>{{ sale.product.brand }}</td>
+                        <td><span class="badge bg-info">{{ sale.product.category.name }}</span></td>
+                        <td><span class="badge bg-primary">{{ sale.quantity_sold }}</span></td>
+                        <td>₹{{ "%.2f"|format(sale.product.price) }}</td>
+                        <td><strong>₹{{ "%.2f"|format(sale.product.price * sale.quantity_sold) }}</strong></td>
+                        <td>{{ sale.sale_date.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+            <p class="text-muted">No sales recorded yet. Add your first sale!</p>
+            <a href="{{ url_for('add_sale') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add Sale
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

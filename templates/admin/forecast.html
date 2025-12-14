@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Demand Forecasting{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2><i class="fas fa-brain"></i> Demand Forecasting</h2>
+    <p class="text-muted">AI-powered demand predictions for inventory planning</p>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-cogs"></i> Generate Forecasts</h5>
+            </div>
+            <div class="card-body">
+                <p>Generate demand forecasts for products with sufficient sales history.</p>
+
+                <form method="GET" class="row"
+                      onsubmit="this.action='/admin/forecast/generate/' + this.product_id.value;">
+                    
+                    <div class="col-md-8">
+                        <select class="form-control" name="product_id" required>
+                            <option value="">Select Product</option>
+                            {% for product in products %}
+                                <option value="{{ product.id }}">
+                                    {{ product.name }} ({{ product.brand }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-chart-line"></i> Generate Forecast
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Forecast Results</h5>
+    </div>
+    <div class="card-body">
+        {% if forecasts %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Brand</th>
+                        <th>Forecast Date</th>
+                        <th>Predicted Demand</th>
+                        <th>Model Used</th>
+                        <th>Generated At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for forecast in forecasts %}
+                    <tr>
+                        <td><strong>{{ forecast.product.name }}</strong></td>
+                        <td>{{ forecast.product.brand }}</td>
+                        <td>{{ forecast.forecast_date.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <span class="badge bg-success">
+                                {{ "%.2f"|format(forecast.predicted_quantity) }} units
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-info">{{ forecast.model_used }}</span>
+                        </td>
+                        <td>{{ forecast.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-brain fa-3x text-muted mb-3"></i>
+            <p class="text-muted">
+                No forecasts generated yet. Generate forecasts for products with sales history.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
